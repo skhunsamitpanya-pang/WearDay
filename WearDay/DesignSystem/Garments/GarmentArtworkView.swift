@@ -24,10 +24,18 @@ struct GarmentArtworkView: View {
 
     var body: some View {
         if item.hasPhoto, let image = photoStore?.image(for: item.id) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-                .clipShape(.rect(cornerRadius: 14))
+            if image.hasTransparency {
+                // A cut-out garment: float it like the illustrations.
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .shadow(color: .black.opacity(0.14), radius: 5, y: 4)
+            } else {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .clipShape(.rect(cornerRadius: 14))
+            }
         } else {
             GarmentIllustration(kind: item.kind, color: item.color)
         }
@@ -75,5 +83,12 @@ struct GarmentIllustration: View {
             }
         }
         .padding()
+    }
+}
+
+private extension UIImage {
+    var hasTransparency: Bool {
+        guard let alpha = cgImage?.alphaInfo else { return false }
+        return ![.none, .noneSkipFirst, .noneSkipLast].contains(alpha)
     }
 }

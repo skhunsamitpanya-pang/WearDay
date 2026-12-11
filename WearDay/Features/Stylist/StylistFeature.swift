@@ -4,7 +4,7 @@ import SwiftUI
 enum StylistFeature {
     static let descriptor = FeatureDescriptor(
         id: .stylist,
-        title: "Stylistin",
+        title: "Stylist",
         symbol: "sparkle",
         placement: .tab
     ) { container in

@@ -73,7 +73,7 @@ final class StylistViewModel {
 
     var dayLabel: String {
         let weekday = date.formatted(.dateTime.weekday(.wide).locale(.wearDay))
-        return isToday ? "Heute · \(weekday)" : "\(weekday) · \(date.formatted(.dateTime.day().month(.abbreviated).locale(.wearDay)))"
+        return isToday ? "Today · \(weekday)" : "\(weekday) · \(date.formatted(.dateTime.day().month(.abbreviated).locale(.wearDay)))"
     }
 
     var primarySlots: [OutfitSlot] { slots.filter(\.category.isPrimary) }
@@ -95,7 +95,13 @@ final class StylistViewModel {
 
     var suggestedName: String {
         sourceOutfitID.flatMap(store.outfit(id:))?.name
-            ?? "\(occasion.displayName)-Look \(date.formatted(.dateTime.day().month(.abbreviated).locale(.wearDay)))"
+            ?? "\(occasion.displayName) look \(date.formatted(.dateTime.day().month(.abbreviated).locale(.wearDay)))"
+    }
+
+    /// The stylist needs at least a top and a bottom, or a dress.
+    var canStyle: Bool {
+        let categories = Set(store.items.map(\.category))
+        return categories.contains(.dress) || categories.isSuperset(of: [.top, .bottom])
     }
 
     // MARK: Lifecycle
@@ -103,11 +109,11 @@ final class StylistViewModel {
     /// Called when the screen appears. Loads today's plan or styles a new look.
     func prepare() async {
         pruneMissingItems()
-        guard !hasPrepared else { return }
+        guard !hasPrepared, canStyle else { return }
         hasPrepared = true
         if let plan = store.plan(on: date), let outfit = store.outfit(id: plan.outfitID) {
             load(outfit)
-            tip = Tip(text: "Für heute geplant: „\(outfit.name)“. Tausche einzelne Teile oder lass mich neu mischen.", symbol: "calendar")
+            tip = Tip(text: "Planned for today: “\(outfit.name)”. Swap single items or let me reshuffle.", symbol: "calendar")
         } else {
             await regenerate()
         }
@@ -120,7 +126,7 @@ final class StylistViewModel {
         case .editOutfit(let id):
             guard let outfit = store.outfit(id: id) else { return }
             load(outfit)
-            tip = Tip(text: "„\(outfit.name)“ ist geladen. Änderungen kannst du wieder speichern.", symbol: "pencil")
+            tip = Tip(text: "“\(outfit.name)” is loaded. You can save your changes again.", symbol: "pencil")
         case .styleDay(let day):
             date = calendar.startOfDay(for: day)
             await regenerate()
@@ -130,7 +136,7 @@ final class StylistViewModel {
     // MARK: Actions
 
     func regenerate() async {
-        guard !isGenerating else { return }
+        guard !isGenerating, canStyle else { return }
         isGenerating = true
         defer { isGenerating = false }
         let suggestion = await generateOutfit(context: context)
@@ -163,7 +169,7 @@ final class StylistViewModel {
         replacingSlotID = slot.id
         defer { replacingSlotID = nil }
         guard let result = await suggestReplacement(slotID: slot.id, in: slots, context: context) else {
-            tip = Tip(text: "Für dieses Teil habe ich gerade keine passende Alternative in deinem Schrank gefunden.", symbol: "exclamationmark.bubble")
+            tip = Tip(text: "I couldn't find a matching alternative for this item in your wardrobe.", symbol: "exclamationmark.bubble")
             return
         }
         directions[slot.id] = .next
@@ -175,7 +181,7 @@ final class StylistViewModel {
         pickerRequest = PickerRequest(slotID: slot.id, category: slot.category)
     }
 
-    /// Items and state for the "Im Schrank wählen" sheet.
+    /// Items and state for the "Pick from wardrobe" sheet.
     func pickerData(for request: PickerRequest) -> (items: [ClothingItem], current: UUID?, unavailable: Set<UUID>) {
         let current = slots.first { $0.id == request.slotID }?.itemID
         let unavailable = Set(slots.filter { $0.id != request.slotID }.map(\.itemID))
@@ -207,7 +213,7 @@ final class StylistViewModel {
         )
         saveOutfit(outfit, planOn: planned ? date : nil)
         sourceOutfitID = outfit.id
-        tip = Tip(text: planned ? "„\(outfit.name)“ ist gespeichert und im Kalender eingetragen." : "„\(outfit.name)“ ist in deinen Outfits gespeichert.", symbol: "heart.fill")
+        tip = Tip(text: planned ? "“\(outfit.name)” is saved and added to your calendar." : "“\(outfit.name)” is saved to your outfits.", symbol: "heart.fill")
     }
 
     // MARK: Private

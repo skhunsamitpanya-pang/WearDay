@@ -15,28 +15,28 @@ nonisolated enum GarmentColor: String, Codable, CaseIterable, Identifiable, Hash
 
     var displayName: String {
         switch self {
-        case .white: "Weiss"
-        case .cream: "Creme"
-        case .champagne: "Champagner"
+        case .white: "White"
+        case .cream: "Cream"
+        case .champagne: "Champagne"
         case .beige: "Beige"
         case .nude: "Nude"
         case .camel: "Camel"
-        case .brown: "Braun"
-        case .grey: "Grau"
-        case .black: "Schwarz"
-        case .navy: "Marine"
+        case .brown: "Brown"
+        case .grey: "Grey"
+        case .black: "Black"
+        case .navy: "Navy"
         case .denim: "Denim"
-        case .lightBlue: "Hellblau"
-        case .sage: "Salbei"
+        case .lightBlue: "Light Blue"
+        case .sage: "Sage"
         case .olive: "Olive"
-        case .mustard: "Senf"
-        case .rose: "Rosé"
-        case .berry: "Beere"
-        case .burgundy: "Bordeaux"
-        case .red: "Rot"
-        case .lavender: "Lavendel"
+        case .mustard: "Mustard"
+        case .rose: "Rose"
+        case .berry: "Berry"
+        case .burgundy: "Burgundy"
+        case .red: "Red"
+        case .lavender: "Lavender"
         case .gold: "Gold"
-        case .silver: "Silber"
+        case .silver: "Silver"
         }
     }
 
@@ -78,8 +78,8 @@ nonisolated enum GarmentColor: String, Codable, CaseIterable, Identifiable, Hash
     }
 
     /// Nearest palette color for an arbitrary RGB value (used by photo detection).
-    static func nearest(red: Double, green: Double, blue: Double) -> GarmentColor {
-        allCases.min { lhs, rhs in
+    static func nearest(red: Double, green: Double, blue: Double, among palette: [GarmentColor] = allCases) -> GarmentColor {
+        palette.min { lhs, rhs in
             lhs.hex.distance(red: red, green: green, blue: blue) < rhs.hex.distance(red: red, green: green, blue: blue)
         } ?? .grey
     }

@@ -33,15 +33,15 @@ nonisolated struct SeededGenerator: RandomNumberGenerator, Sendable {
 }
 
 nonisolated extension Calendar {
-    /// Gregorian, weeks start on Monday, German (Swiss) locale.
+    /// Gregorian, weeks start on Monday, English (UK) formatting.
     static let wearDay: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = Locale(identifier: "de_CH")
+        calendar.locale = Locale(identifier: "en_GB")
         calendar.firstWeekday = 2
         return calendar
     }()
 }
 
 nonisolated extension Locale {
-    static let wearDay = Locale(identifier: "de_CH")
+    static let wearDay = Locale(identifier: "en_GB")
 }

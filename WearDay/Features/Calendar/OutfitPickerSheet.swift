@@ -25,11 +25,11 @@ struct OutfitPickerSheet: View {
                 .padding(16)
             }
             .screenBackground()
-            .navigationTitle("Outfit wählen")
+            .navigationTitle("Choose outfit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Schliessen", systemImage: "xmark") { dismiss() }
+                    Button("Close", systemImage: "xmark") { dismiss() }
                 }
             }
         }

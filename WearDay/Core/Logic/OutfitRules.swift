@@ -8,8 +8,8 @@ nonisolated enum StepDirection: Hashable, Sendable {
 ///
 /// 1. Swiping ‹ / › only ever shows the exact same kind (`garmentGroup`).
 /// 2. Items already used in another slot are skipped (`nextSameKindItem`).
-/// 3. "Im Schrank wählen" swaps exactly one slot (`selectOutfitItem`).
-/// 4. The slot header shows kind and counter, e.g. "HOSE · 2/2".
+/// 3. "Pick from wardrobe" swaps exactly one slot (`selectOutfitItem`).
+/// 4. The slot header shows kind and counter, e.g. "PANTS · 2/2".
 nonisolated enum OutfitRules {
     private static let subtypeGroup: [GarmentKind: GarmentGroup] = [
         .tshirt: .tshirt,
@@ -48,8 +48,8 @@ nonisolated enum OutfitRules {
     static func garmentGroup(category: GarmentCategory, kind: GarmentKind?, name: String) -> GarmentGroup {
         if let kind, let group = subtypeGroup[kind] { return group }
         let name = name.lowercased()
-        if name.contains("strumpf") || name.contains("tights") || name.contains("legging") { return .tights }
-        if name.contains("haar") || name.contains("bow") { return .hair }
+        if ["tights", "legging", "stocking", "sock"].contains(where: name.contains) { return .tights }
+        if ["hair", "scrunchie", "clip", "headband"].contains(where: name.contains) { return .hair }
         return .category(category)
     }
 
@@ -95,7 +95,7 @@ nonisolated enum OutfitRules {
             .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
     }
 
-    /// Slot header text, e.g. "HOSE · 2/2".
+    /// Slot header text, e.g. "PANTS · 2/2".
     static func slotHeader(for item: ClothingItem, in wardrobe: [ClothingItem]) -> String {
         let row = rowItems(for: item, in: wardrobe)
         let position = (row.firstIndex { $0.id == item.id } ?? 0) + 1

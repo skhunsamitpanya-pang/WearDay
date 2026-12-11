@@ -23,23 +23,23 @@ struct SaveOutfitSheet: View {
                 }
                 Section {
                     if canPlan {
-                        Toggle("Im Kalender eintragen (\(dayLabel))", isOn: $planned)
+                        Toggle("Add to calendar (\(dayLabel))", isOn: $planned)
                     }
                     if isEditingSavedOutfit {
-                        Toggle("Als neues Outfit speichern", isOn: $asNew)
+                        Toggle("Save as new outfit", isOn: $asNew)
                     }
                 }
             }
             .scrollContentBackground(.hidden)
             .screenBackground()
-            .navigationTitle(isEditingSavedOutfit && !asNew ? "Outfit aktualisieren" : "Outfit speichern")
+            .navigationTitle(isEditingSavedOutfit && !asNew ? "Update outfit" : "Save outfit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen", systemImage: "xmark") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Sichern", systemImage: "checkmark") {
+                    Button("Save", systemImage: "checkmark") {
                         onSave(name, canPlan && planned, asNew)
                         dismiss()
                     }

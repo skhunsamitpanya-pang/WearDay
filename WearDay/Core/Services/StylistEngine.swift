@@ -40,11 +40,11 @@ final class LocalStylistEngine: StylistEngine {
         let others = slots.filter { $0.id != slot.id }.compactMap { byID[$0.itemID] }
         let taken = Set(slots.map(\.itemID))
         let candidates = wardrobe.filter { $0.category == slot.category && !taken.contains($0.id) }
-        // Prefer the same kind ("eine andere Bluse"), but allow the whole category.
+        // Prefer the same kind ("another blouse"), but allow the whole category.
         guard let pick = choose(from: candidates, alongside: others, context: context, bonus: { $0.group == current.group ? 0.8 : 0 }) else { return nil }
 
         let anchor = others.first { $0.category.isPrimary && $0.category != pick.category } ?? others.first
-        var reason = "\(pick.name) statt \(current.name)"
+        var reason = "\(pick.name) instead of \(current.name)"
         if let anchor { reason += ": \(StyleScoring.harmonyPhrase(pick, with: anchor))" }
         reason += " – \(StyleScoring.weatherPhrase(for: context))."
         return ReplacementSuggestion(item: pick, reason: reason)
@@ -125,14 +125,14 @@ final class LocalStylistEngine: StylistEngine {
     }
 
     private func reason(for items: [ClothingItem], context: StylingContext) -> String {
-        let intro = "Für \(context.occasion.phrase) bei \(context.weather.temperature)°C und \(context.weather.condition.displayName)"
+        let intro = "For \(context.occasion.phrase) at \(context.weather.temperature)°C and \(context.weather.condition.displayName)"
         if let dress = items.first(where: { $0.category == .dress }) {
-            return "\(intro): \(dress.name) als Hauptdarstellerin – \(StyleScoring.weatherPhrase(for: context))."
+            return "\(intro): \(dress.name) takes center stage – \(StyleScoring.weatherPhrase(for: context))."
         }
         guard let top = items.first(where: { $0.category == .top }),
               let bottom = items.first(where: { $0.category == .bottom }) else {
-            return "\(intro) habe ich dir einen Look zusammengestellt."
+            return "\(intro), here is a look for you."
         }
-        return "\(intro): \(top.name) zu \(bottom.name) – \(StyleScoring.harmonyPhrase(top, with: bottom))."
+        return "\(intro): \(top.name) with \(bottom.name) – \(StyleScoring.harmonyPhrase(top, with: bottom))."
     }
 }

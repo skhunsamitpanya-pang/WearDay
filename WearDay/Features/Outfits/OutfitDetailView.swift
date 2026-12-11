@@ -22,21 +22,21 @@ struct OutfitDetailView: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 if let outfit = viewModel.outfit(id: outfitID) {
-                    Button(outfit.isFavorite ? "Kein Favorit" : "Favorit", systemImage: outfit.isFavorite ? "heart.fill" : "heart") {
+                    Button(outfit.isFavorite ? "Not a favorite" : "Favorite", systemImage: outfit.isFavorite ? "heart.fill" : "heart") {
                         viewModel.toggleFavorite(outfit)
                     }
                     .symbolEffect(.bounce, value: outfit.isFavorite)
                 }
-                Button("Löschen", systemImage: "trash", role: .destructive) { isDeleteConfirmationPresented = true }
+                Button("Delete", systemImage: "trash", role: .destructive) { isDeleteConfirmationPresented = true }
             }
         }
-        .confirmationDialog("Outfit löschen?", isPresented: $isDeleteConfirmationPresented, titleVisibility: .visible) {
-            Button("Löschen", role: .destructive) {
+        .confirmationDialog("Delete outfit?", isPresented: $isDeleteConfirmationPresented, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
                 if let outfit = viewModel.outfit(id: outfitID) { viewModel.delete(outfit) }
                 dismiss()
             }
         } message: {
-            Text("Auch alle Kalendereinträge mit diesem Outfit werden entfernt.")
+            Text("All calendar entries with this outfit will be removed too.")
         }
         .sheet(isPresented: $isPlanSheetPresented) { planSheet }
         .sensoryFeedback(.success, trigger: wornFeedback)
@@ -52,7 +52,7 @@ struct OutfitDetailView: View {
                 .cardStyle()
 
             VStack(alignment: .leading, spacing: 4) {
-                Eyebrow("\(outfit.occasion.displayName) · \(items.count) Teile")
+                Eyebrow("\(outfit.occasion.displayName) · \(items.count) items")
                 Text(outfit.name)
                     .font(AppFont.serif(30, relativeTo: .largeTitle))
                     .foregroundStyle(Theme.foreground)
@@ -61,7 +61,7 @@ struct OutfitDetailView: View {
             actions(for: outfit)
 
             VStack(alignment: .leading, spacing: 10) {
-                SectionTitle(title: "Teile")
+                SectionTitle(title: "Items")
                 VStack(spacing: 0) {
                     ForEach(items) { item in
                         HStack(spacing: 12) {
@@ -91,7 +91,7 @@ struct OutfitDetailView: View {
             let plans = viewModel.plannedDays(for: outfit)
             if !plans.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionTitle(title: "Im Kalender", trailing: "\(plans.count)")
+                    SectionTitle(title: "In your calendar", trailing: "\(plans.count)")
                     FlowLayout {
                         ForEach(plans) { plan in
                             Label(plan.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(.wearDay)),
@@ -117,7 +117,7 @@ struct OutfitDetailView: View {
                     Button {
                         viewModel.editInStylist(outfit)
                     } label: {
-                        Label("Bei der Stylistin bearbeiten", systemImage: "sparkle").frame(maxWidth: .infinity)
+                        Label("Edit in Stylist", systemImage: "sparkle").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glassProminent)
                 }
@@ -127,7 +127,7 @@ struct OutfitDetailView: View {
                             planDate = .now
                             isPlanSheetPresented = true
                         } label: {
-                            Label("Planen", systemImage: "calendar.badge.plus").frame(maxWidth: .infinity)
+                            Label("Plan", systemImage: "calendar.badge.plus").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.glass)
                     }
@@ -135,7 +135,7 @@ struct OutfitDetailView: View {
                         viewModel.markWornToday(outfit)
                         wornFeedback.toggle()
                     } label: {
-                        Label("Heute getragen", systemImage: "checkmark.circle").frame(maxWidth: .infinity)
+                        Label("Worn today", systemImage: "checkmark.circle").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glass)
                 }
@@ -147,17 +147,17 @@ struct OutfitDetailView: View {
 
     private var planSheet: some View {
         NavigationStack {
-            DatePicker("Tag", selection: $planDate, in: Calendar.wearDay.startOfDay(for: .now)..., displayedComponents: .date)
+            DatePicker("Day", selection: $planDate, in: Calendar.wearDay.startOfDay(for: .now)..., displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .padding()
-                .navigationTitle("Outfit planen")
+                .navigationTitle("Plan outfit")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Abbrechen", systemImage: "xmark") { isPlanSheetPresented = false }
+                        Button("Cancel", systemImage: "xmark") { isPlanSheetPresented = false }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Eintragen", systemImage: "checkmark") {
+                        Button("Plan", systemImage: "checkmark") {
                             if let outfit = viewModel.outfit(id: outfitID) { viewModel.plan(outfit, on: planDate) }
                             isPlanSheetPresented = false
                         }

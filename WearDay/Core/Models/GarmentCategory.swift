@@ -1,6 +1,6 @@
 import Foundation
 
-/// The outfit slot a garment fills ("Kategorie"). One outfit holds at most one
+/// The outfit slot a garment fills ("category"). One outfit holds at most one
 /// item per category, except jewelry and accessories which may repeat.
 nonisolated enum GarmentCategory: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case top
@@ -15,33 +15,33 @@ nonisolated enum GarmentCategory: String, Codable, CaseIterable, Identifiable, H
 
     var id: String { rawValue }
 
-    /// Singular, used as slot title ("Oberteil").
+    /// Singular, used as slot title ("Top").
     var slotName: String {
         switch self {
-        case .top: "Oberteil"
-        case .bottom: "Unterteil"
-        case .dress: "Kleid"
-        case .outerwear: "Jacke"
-        case .legwear: "Strümpfe"
-        case .shoes: "Schuhe"
-        case .bag: "Tasche"
-        case .jewelry: "Schmuck"
-        case .accessory: "Accessoire"
+        case .top: "Top"
+        case .bottom: "Bottom"
+        case .dress: "Dress"
+        case .outerwear: "Outerwear"
+        case .legwear: "Hosiery"
+        case .shoes: "Shoes"
+        case .bag: "Bag"
+        case .jewelry: "Jewelry"
+        case .accessory: "Accessory"
         }
     }
 
-    /// Plural, used for wardrobe filters ("Oberteile").
+    /// Plural, used for wardrobe filters ("Tops").
     var pluralName: String {
         switch self {
-        case .top: "Oberteile"
-        case .bottom: "Hosen & Röcke"
-        case .dress: "Kleider"
-        case .outerwear: "Jacken"
-        case .legwear: "Strümpfe"
-        case .shoes: "Schuhe"
-        case .bag: "Taschen"
-        case .jewelry: "Schmuck"
-        case .accessory: "Accessoires"
+        case .top: "Tops"
+        case .bottom: "Pants & Skirts"
+        case .dress: "Dresses"
+        case .outerwear: "Jackets"
+        case .legwear: "Hosiery"
+        case .shoes: "Shoes"
+        case .bag: "Bags"
+        case .jewelry: "Jewelry"
+        case .accessory: "Accessories"
         }
     }
 

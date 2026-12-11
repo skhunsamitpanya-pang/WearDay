@@ -44,6 +44,6 @@ nonisolated struct ClothingItem: Identifiable, Hashable, Codable, Sendable {
         self.hasPhoto = hasPhoto
     }
 
-    /// The swipe group ("Art") this item belongs to.
+    /// The swipe group ("Type") this item belongs to.
     var group: GarmentGroup { OutfitRules.garmentGroup(category: category, kind: kind, name: name) }
 }

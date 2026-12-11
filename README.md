@@ -4,8 +4,8 @@ Native iOS version of the "Digitaler Kleiderschrank – KI-Stylistin" web app: a
 wardrobe with an on-device stylist that puts together outfits from your clothes.
 
 Built with SwiftUI and Liquid Glass (iOS 26). It runs completely offline: no backend,
-no network calls. On first launch the app generates a demo wardrobe of about 70
-pieces, 10 outfits and a few calendar entries.
+no network calls. The wardrobe starts empty: scan your own clothes with the camera or
+import photos, and WearDay recognizes them on the device.
 
 ## Getting started
 
@@ -29,18 +29,35 @@ Pick an iPhone simulator and press **Run** (⌘R). The simulator needs no signin
 
 | Tab | What it does |
 | --- | --- |
-| **Stylistin** | Today's outfit board. Swipe or use ‹ / › to cycle through items of exactly the same kind, "✨ KI ersetzen" swaps a single piece, "Im Schrank wählen" picks one from the wardrobe. Weather and occasion drive the suggestions. |
-| **Schrank** | Wardrobe grid with search, category filters, sorting, favorites and item details. |
-| **+** | Add a piece with a live preview. Choosing a photo lets the on-device "AI" estimate its color. |
+| **Stylist** | Today's outfit board. Swipe or use ‹ / › to cycle through items of exactly the same kind, "✨ AI replace" swaps a single piece, "Pick from wardrobe" picks one from the wardrobe. Weather and occasion drive the suggestions. Needs at least a top and a bottom, or a dress. |
+| **Wardrobe** | Wardrobe grid with search, category filters, sorting, favorites and item details. |
+| **+** | Scan an item with the camera, pick a photo, or import up to 30 photos at once. Type and color are recognized on-device and can be corrected. Items can also be added without a photo. |
 | **Outfits** | Saved looks as flat-lay cards: favorite, plan, mark as worn, or open them in the stylist. |
-| **Kalender** | Month view of planned outfits with fake weather per day. |
+| **Calendar** | Month view of planned outfits with fake weather per day. |
+
+### Clothing recognition
+
+Everything runs on the iPhone with Apple's Vision framework (no model download, no network):
+
+1. **Background removal** cuts the garment out of the photo (the same technology as "Copy Subject"
+   in Photos), so items look like a flat-lay in the app. This needs a real device; the Simulator
+   keeps the background.
+2. **Image classification** recognizes shoes, boots, heels, sandals, sneakers, bags, jeans,
+   jackets, hoodies, scarves, hats, sunglasses, watches and jewelry.
+3. **Silhouette analysis** tells T-shirts, long-sleeved tops, pants, shorts, skirts and dresses apart
+   by their shape, because the built-in classifier has no labels for those.
+4. **Color**: the palette color most of the garment's pixels are closest to.
+
+Best results: one item per photo, laid flat or on a hanger, in front of a plain background, in good
+light. The rules live in `Core/Logic/GarmentDetectionRules.swift` and `GarmentSilhouette.swift`; to
+use a different model, implement `GarmentRecognizing` and swap it in `AppContainer`.
 
 ### Outfit rules (from the original spec)
 
 1. **Same kind only:** ‹ / › never switches between kinds. Jeans switch to other trousers, never to a skirt.
 2. **No duplicates:** items already worn in another slot are skipped.
-3. **Single-slot swap:** "Im Schrank wählen" and "KI ersetzen" change only that one slot.
-4. **Slot header:** kind plus counter, e.g. `HOSE · 2/2`.
+3. **Single-slot swap:** "Pick from wardrobe" and "AI replace" change only that one slot.
+4. **Slot header:** kind plus counter, e.g. `PANTS · 2/2`.
 
 They live as pure functions in `WearDay/Core/Logic/OutfitRules.swift` and are covered by
 `WearDayTests/OutfitRulesTests.swift`.
@@ -57,9 +74,9 @@ WearDay/
 │   ├── Models/       Plain value types (ClothingItem, Outfit, …)
 │   ├── Logic/        Pure rules and scoring (OutfitRules, StyleScoring)
 │   ├── Repositories/ WardrobeRepository protocol + observable WardrobeStore
-│   ├── Services/     Protocols + offline implementations (stylist, weather, photos)
+│   ├── Services/     Protocols + on-device implementations (stylist, recognition, weather, photos)
 │   └── UseCases/     One small struct per action (SaveOutfitUseCase, …)
-├── Data/             SwiftData persistence and the demo-data generator
+├── Data/             SwiftData persistence
 ├── DesignSystem/     Theme, typography, shared components, garment illustrations
 └── Features/         One folder per feature: Screen + ViewModel + *Feature.swift
 ```
@@ -87,8 +104,8 @@ create a folder with a `FeatureDescriptor` and register it.
 - **Fonts:** Cormorant Garamond (headings) and Karla (text) are bundled in
   `WearDay/Resources/Fonts/` under the SIL Open Font License. Remove a file and the app falls
   back to Apple's New York and SF Pro.
-- **Demo data:** edit `Data/SampleData/SampleDataGenerator.swift`. In the app, use the menu
-  on the Schrank tab › *Demo-Daten …* to regenerate or wipe all data.
+- **Start over:** the menu on the Wardrobe tab › *Delete everything …* removes all items, photos,
+  outfits and calendar entries.
 - **Stylist:** `LocalStylistEngine` is a heuristic stand-in. Implement `StylistEngine` to plug in
   a real model.
 

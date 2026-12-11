@@ -8,7 +8,7 @@ protocol PhotoStoring: AnyObject {
     func deleteAll()
 }
 
-/// JPEG files in Application Support, with an in-memory cache.
+/// Image files (JPEG or transparent PNG) in Application Support, with an in-memory cache.
 final class FilePhotoStore: PhotoStoring {
     private let directory: URL
     private let cache = NSCache<NSUUID, UIImage>()
@@ -20,7 +20,7 @@ final class FilePhotoStore: PhotoStoring {
 
     func image(for itemID: UUID) -> UIImage? {
         if let cached = cache.object(forKey: itemID as NSUUID) { return cached }
-        guard let image = UIImage(contentsOfFile: url(for: itemID).path()) else { return nil }
+        guard let data = try? Data(contentsOf: url(for: itemID)), let image = UIImage(data: data) else { return nil }
         cache.setObject(image, forKey: itemID as NSUUID)
         return image
     }
@@ -41,7 +41,7 @@ final class FilePhotoStore: PhotoStoring {
         cache.removeAllObjects()
     }
 
-    private func url(for itemID: UUID) -> URL { directory.appending(path: "\(itemID.uuidString).jpg") }
+    private func url(for itemID: UUID) -> URL { directory.appending(path: "\(itemID.uuidString).img") }
 }
 
 /// Keeps photos in memory only (previews).

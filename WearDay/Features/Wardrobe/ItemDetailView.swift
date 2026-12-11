@@ -47,8 +47,8 @@ struct ItemDetailView: View {
                     }
 
                     facts(for: item)
-                    tags(title: "Saisons", values: Season.allCases.filter(item.seasons.contains).map { ($0.displayName, $0.symbol) })
-                    tags(title: "Anlässe", values: Occasion.allCases.filter(item.occasions.contains).map { ($0.displayName, $0.symbol) })
+                    tags(title: "Seasons", values: Season.allCases.filter(item.seasons.contains).map { ($0.displayName, $0.symbol) })
+                    tags(title: "Occasions", values: Occasion.allCases.filter(item.occasions.contains).map { ($0.displayName, $0.symbol) })
                     outfitsSection
                 }
                 .padding(16)
@@ -60,35 +60,35 @@ struct ItemDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                Button(viewModel.item?.isFavorite == true ? "Kein Favorit" : "Favorit",
+                Button(viewModel.item?.isFavorite == true ? "Not a favorite" : "Favorite",
                        systemImage: viewModel.item?.isFavorite == true ? "heart.fill" : "heart") {
                     viewModel.toggleFavorite()
                 }
                 .symbolEffect(.bounce, value: viewModel.item?.isFavorite)
-                Button("Löschen", systemImage: "trash", role: .destructive) {
+                Button("Delete", systemImage: "trash", role: .destructive) {
                     viewModel.isDeleteConfirmationPresented = true
                 }
             }
         }
-        .confirmationDialog("Teil löschen?", isPresented: $viewModel.isDeleteConfirmationPresented, titleVisibility: .visible) {
-            Button("Löschen", role: .destructive) {
+        .confirmationDialog("Delete item?", isPresented: $viewModel.isDeleteConfirmationPresented, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
                 viewModel.delete()
                 dismiss()
             }
         } message: {
-            Text("Das Teil wird auch aus allen gespeicherten Outfits entfernt.")
+            Text("The item will also be removed from all saved outfits.")
         }
     }
 
     private func facts(for item: ClothingItem) -> some View {
         HStack(spacing: 10) {
-            fact(title: "Farbe", value: item.color.displayName) {
+            fact(title: "Color", value: item.color.displayName) {
                 Circle().fill(item.color.color).overlay(Circle().strokeBorder(Theme.border)).frame(width: 16, height: 16)
             }
-            fact(title: "Getragen", value: "\(item.wearCount)×") {
+            fact(title: "Worn", value: "\(item.wearCount)×") {
                 Image(systemName: "repeat").foregroundStyle(Theme.gold)
             }
-            fact(title: "Zuletzt", value: item.lastWornAt?.formatted(.dateTime.day().month(.abbreviated).locale(.wearDay)) ?? "–") {
+            fact(title: "Last worn", value: item.lastWornAt?.formatted(.dateTime.day().month(.abbreviated).locale(.wearDay)) ?? "–") {
                 Image(systemName: "clock").foregroundStyle(Theme.gold)
             }
         }
@@ -133,7 +133,7 @@ struct ItemDetailView: View {
         let outfits = viewModel.outfits
         if !outfits.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                SectionTitle(title: "In deinen Outfits", trailing: "\(outfits.count)")
+                SectionTitle(title: "In your outfits", trailing: "\(outfits.count)")
                 ScrollView(.horizontal) {
                     HStack(spacing: 12) {
                         ForEach(outfits) { outfit in

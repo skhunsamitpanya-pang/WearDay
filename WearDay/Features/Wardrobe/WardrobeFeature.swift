@@ -4,7 +4,7 @@ import SwiftUI
 enum WardrobeFeature {
     static let descriptor = FeatureDescriptor(
         id: .wardrobe,
-        title: "Schrank",
+        title: "Wardrobe",
         symbol: "cabinet",
         selectedSymbol: "cabinet.fill",
         placement: .tab
@@ -14,7 +14,8 @@ enum WardrobeFeature {
                 store: container.store,
                 toggleFavorite: container.toggleItemFavorite,
                 deleteItem: container.deleteItem,
-                resetDemoData: container.resetDemoData
+                clearWardrobe: container.clearWardrobe,
+                addItem: container.router.isAvailable(.addItem) ? { container.router.openAddItem() } : nil
             ),
             makeDetail: { id in
                 ItemDetailViewModel(

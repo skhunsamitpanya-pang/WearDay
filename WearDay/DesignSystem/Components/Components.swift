@@ -29,7 +29,7 @@ struct ScreenHeader<Trailing: View>: View {
     }
 }
 
-/// Small uppercase gold label ("HEUTE · FREITAG", "HOSE · 2/2").
+/// Small uppercase gold label ("TODAY · FRIDAY", "PANTS · 2/2").
 struct Eyebrow: View {
     let text: String
     init(_ text: String) { self.text = text }
@@ -73,7 +73,7 @@ struct Chip: View {
 /// Glass search field.
 struct SearchField: View {
     @Binding var text: String
-    var prompt = "Suchen"
+    var prompt = "Search"
 
     var body: some View {
         HStack(spacing: 8) {
@@ -84,7 +84,7 @@ struct SearchField: View {
                 .submitLabel(.search)
                 .autocorrectionDisabled()
             if !text.isEmpty {
-                Button("Löschen", systemImage: "xmark.circle.fill") { text = "" }
+                Button("Delete", systemImage: "xmark.circle.fill") { text = "" }
                     .labelStyle(.iconOnly)
                     .foregroundStyle(Theme.muted)
             }
@@ -113,7 +113,7 @@ struct TipBanner: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let onDismiss {
-                Button("Schliessen", systemImage: "xmark", action: onDismiss)
+                Button("Close", systemImage: "xmark", action: onDismiss)
                     .labelStyle(.iconOnly)
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(Theme.muted)

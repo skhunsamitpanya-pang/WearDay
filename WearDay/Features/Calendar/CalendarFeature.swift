@@ -4,7 +4,7 @@ import SwiftUI
 enum CalendarFeature {
     static let descriptor = FeatureDescriptor(
         id: .calendar,
-        title: "Kalender",
+        title: "Calendar",
         symbol: "calendar",
         placement: .tab
     ) { container in

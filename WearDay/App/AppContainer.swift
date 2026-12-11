@@ -8,13 +8,21 @@ final class AppContainer {
     let photos: any PhotoStoring
     let weather: any WeatherProviding
     let stylist: any StylistEngine
+    let recognizer: any GarmentRecognizing
     let router: AppRouter
 
-    init(repository: any WardrobeRepository, photos: any PhotoStoring, weather: any WeatherProviding, stylist: any StylistEngine) {
+    init(
+        repository: any WardrobeRepository,
+        photos: any PhotoStoring,
+        weather: any WeatherProviding,
+        stylist: any StylistEngine,
+        recognizer: any GarmentRecognizing
+    ) {
         store = WardrobeStore(repository: repository)
         self.photos = photos
         self.weather = weather
         self.stylist = stylist
+        self.recognizer = recognizer
         router = AppRouter(features: FeatureRegistry.all.map(\.id))
     }
 
@@ -23,7 +31,8 @@ final class AppContainer {
     var saveItem: SaveClothingItemUseCase { .init(store: store, photos: photos) }
     var deleteItem: DeleteClothingItemUseCase { .init(store: store, photos: photos) }
     var toggleItemFavorite: ToggleItemFavoriteUseCase { .init(store: store) }
-    var detectGarment: DetectGarmentUseCase { .init() }
+    var detectGarment: DetectGarmentUseCase { .init(recognizer: recognizer) }
+    var addItemFromPhoto: AddItemFromPhotoUseCase { .init(detectGarment: detectGarment, saveItem: saveItem) }
 
     // MARK: Use cases — Styling
 
@@ -42,33 +51,39 @@ final class AppContainer {
     var planOutfit: PlanOutfitUseCase { .init(store: store) }
     var markOutfitWorn: MarkOutfitWornUseCase { .init(store: store, planOutfit: planOutfit) }
 
-    // MARK: Use cases — Demo data
-
-    var resetDemoData: ResetDemoDataUseCase { .init(store: store, photos: photos, weather: weather) }
+    var clearWardrobe: ClearWardrobeUseCase { .init(store: store, photos: photos) }
 }
 
 extension AppContainer {
-    private static let seededKey = "didSeedDemoData"
+    /// Set by earlier builds that shipped a generated demo wardrobe.
+    private static let legacyDemoDataKey = "didSeedDemoData"
 
-    /// The real app: SwiftData on disk, seeded with demo data on first launch.
+    /// The real app: SwiftData on disk, photos on disk, on-device recognition.
     static func live() -> AppContainer {
         let repository: any WardrobeRepository = (try? SwiftDataWardrobeRepository()) ?? InMemoryWardrobeRepository()
-        let container = AppContainer(repository: repository, photos: FilePhotoStore(), weather: FakeWeatherProvider(), stylist: LocalStylistEngine())
-        if !UserDefaults.standard.bool(forKey: seededKey) {
-            container.resetDemoData()
-            UserDefaults.standard.set(true, forKey: seededKey)
+        let container = AppContainer(
+            repository: repository,
+            photos: FilePhotoStore(),
+            weather: FakeWeatherProvider(),
+            stylist: LocalStylistEngine(),
+            recognizer: VisionGarmentRecognizer()
+        )
+        // Installs from before real photo import still hold the demo wardrobe: wipe it once.
+        if UserDefaults.standard.bool(forKey: legacyDemoDataKey) {
+            container.clearWardrobe()
+            UserDefaults.standard.removeObject(forKey: legacyDemoDataKey)
         }
         return container
     }
 
-    /// In-memory container with demo data, for SwiftUI previews.
+    /// Empty in-memory container for SwiftUI previews.
     static func preview() -> AppContainer {
-        let weather = FakeWeatherProvider()
-        return AppContainer(
-            repository: InMemoryWardrobeRepository(snapshot: SampleDataGenerator.makeSnapshot(weather: weather)),
+        AppContainer(
+            repository: InMemoryWardrobeRepository(),
             photos: InMemoryPhotoStore(),
-            weather: weather,
-            stylist: LocalStylistEngine(latency: .milliseconds(300))
+            weather: FakeWeatherProvider(),
+            stylist: LocalStylistEngine(latency: .milliseconds(300)),
+            recognizer: VisionGarmentRecognizer()
         )
     }
 }

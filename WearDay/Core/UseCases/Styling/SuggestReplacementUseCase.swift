@@ -1,6 +1,6 @@
 import Foundation
 
-/// "✨ KI ersetzen": the stylist suggests an alternative for exactly one
+/// "✨ AI replace": the stylist suggests an alternative for exactly one
 /// slot while every other slot stays fixed.
 struct SuggestReplacementUseCase {
     let store: WardrobeStore

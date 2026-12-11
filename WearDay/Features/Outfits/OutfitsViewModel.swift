@@ -47,8 +47,8 @@ final class OutfitsViewModel {
         let today = Calendar.wearDay.startOfDay(for: .now)
         guard let next = store.plans(for: outfit.id).first(where: { $0.day >= today }) else { return nil }
         return Calendar.wearDay.isDateInToday(next.day)
-            ? "Heute geplant"
-            : "Geplant · \(next.day.formatted(.dateTime.day().month(.abbreviated).locale(.wearDay)))"
+            ? "Planned today"
+            : "Planned · \(next.day.formatted(.dateTime.day().month(.abbreviated).locale(.wearDay)))"
     }
 
     func plannedDays(for outfit: Outfit) -> [PlannedOutfit] { store.plans(for: outfit.id) }

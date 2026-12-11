@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Im Schrank wählen": the wardrobe filtered to one category, grouped by
+/// "Pick from wardrobe": the wardrobe filtered to one category, grouped by
 /// kind. Items worn in other slots are shown but disabled.
 struct ItemPickerSheet: View {
     let title: String
@@ -37,12 +37,12 @@ struct ItemPickerSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Schliessen", systemImage: "xmark") { dismiss() }
+                    Button("Close", systemImage: "xmark") { dismiss() }
                 }
             }
             .overlay {
                 if items.isEmpty {
-                    ContentUnavailableView("Nichts im Schrank", systemImage: "hanger", description: Text("Füge zuerst ein Teil dieser Kategorie hinzu."))
+                    ContentUnavailableView("Nothing in your wardrobe", systemImage: "hanger", description: Text("Add an item of this category first."))
                 }
             }
         }
@@ -57,7 +57,7 @@ struct ItemPickerSheet: View {
             onSelect(item)
             dismiss()
         } label: {
-            ItemTile(item: item, badge: isCurrent ? "Aktuell" : isUnavailable ? "Im Outfit" : nil, isDimmed: isUnavailable)
+            ItemTile(item: item, badge: isCurrent ? "Current" : isUnavailable ? "In outfit" : nil, isDimmed: isUnavailable)
                 .overlay {
                     if isCurrent {
                         RoundedRectangle(cornerRadius: 22).strokeBorder(Theme.primary, lineWidth: 2)

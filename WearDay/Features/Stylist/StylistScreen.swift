@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Deine Stylistin": today's outfit board.
+/// "Your Stylist": today's outfit board.
 struct StylistScreen: View {
     @State var viewModel: StylistViewModel
     let router: AppRouter
@@ -10,15 +10,19 @@ struct StylistScreen: View {
             ScrollView {
                 VStack(spacing: 14) {
                     header
-                    if let tip = viewModel.tip {
+                    if !viewModel.canStyle {
+                        needsClothes
+                    } else if let tip = viewModel.tip {
                         TipBanner(text: tip.text, symbol: tip.symbol) {
                             withAnimation(.snappy) { viewModel.tip = nil }
                         }
                         .transition(.move(edge: .top).combined(with: .opacity))
                         .id(tip.id)
                     }
-                    board
-                    if !viewModel.slots.isEmpty { actions }
+                    if viewModel.canStyle {
+                        board
+                        if !viewModel.slots.isEmpty { actions }
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -31,7 +35,7 @@ struct StylistScreen: View {
             .toolbarVisibility(.hidden, for: .navigationBar)
             .overlay { if viewModel.isGenerating && viewModel.slots.isEmpty { ProgressView().tint(Theme.primary) } }
         }
-        .task { await viewModel.prepare() }
+        .task(id: viewModel.canStyle) { await viewModel.prepare() }
         .task(id: router.stylistRequest) {
             guard let request = router.stylistRequest else { return }
             router.stylistRequest = nil
@@ -40,7 +44,7 @@ struct StylistScreen: View {
         .sheet(item: $viewModel.pickerRequest) { request in
             let data = viewModel.pickerData(for: request)
             ItemPickerSheet(
-                title: "\(request.category.slotName) wählen",
+                title: "Choose \(request.category.slotName.lowercased())",
                 items: data.items,
                 currentItemID: data.current,
                 unavailableIDs: data.unavailable
@@ -60,12 +64,48 @@ struct StylistScreen: View {
         }
     }
 
+    // MARK: Empty wardrobe
+
+    private var needsClothes: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 38, weight: .light))
+                .foregroundStyle(Theme.gold)
+                .frame(width: 88, height: 88)
+                .background(Theme.secondary, in: .circle)
+            VStack(spacing: 6) {
+                Text("I need a few clothes first")
+                    .font(AppFont.serif(24, weight: .semibold, relativeTo: .title2))
+                    .foregroundStyle(Theme.foreground)
+                    .multilineTextAlignment(.center)
+                Text("Add at least a top and a bottom, or a dress. Then I'll put together looks for the weather and the occasion.")
+                    .font(AppFont.sans(15, relativeTo: .body))
+                    .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+            }
+            if router.isAvailable(.addItem) {
+                Button { router.openAddItem() } label: {
+                    Label("Add clothes", systemImage: "camera.viewfinder")
+                        .font(AppFont.sans(16, weight: .semibold))
+                        .padding(.horizontal, 8)
+                }
+                .buttonStyle(.glassProminent)
+                .controlSize(.large)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 32)
+        .frame(maxWidth: .infinity)
+        .cardStyle()
+        .padding(.top, 8)
+    }
+
     // MARK: Header
 
     private var header: some View {
-        ScreenHeader(eyebrow: viewModel.dayLabel, title: "Deine Stylistin") {
+        ScreenHeader(eyebrow: viewModel.dayLabel, title: "Your Stylist") {
             Menu {
-                Picker("Anlass", selection: Binding(
+                Picker("Occasion", selection: Binding(
                     get: { viewModel.occasion },
                     set: { occasion in Task { await viewModel.setOccasion(occasion) } }
                 )) {
@@ -75,7 +115,7 @@ struct StylistScreen: View {
                 }
                 if !viewModel.isToday {
                     Divider()
-                    Button("Für heute stylen", systemImage: "arrow.uturn.backward") {
+                    Button("Style for today", systemImage: "arrow.uturn.backward") {
                         Task { await viewModel.resetToToday() }
                     }
                 }
@@ -83,7 +123,7 @@ struct StylistScreen: View {
                 WeatherBadge(weather: viewModel.weather, occasion: viewModel.occasion)
                     .glassEffect(.regular.interactive(), in: .capsule)
             }
-            .accessibilityLabel("Wetter und Anlass, \(viewModel.weather.temperature) Grad, \(viewModel.occasion.displayName)")
+            .accessibilityLabel("Weather and occasion, \(viewModel.weather.temperature) degrees, \(viewModel.occasion.displayName)")
         }
     }
 
@@ -134,7 +174,7 @@ struct StylistScreen: View {
                         }
                     }
                 } label: {
-                    Label("Teil hinzufügen", systemImage: "plus")
+                    Label("Add item", systemImage: "plus")
                         .font(AppFont.sans(13, weight: .semibold, relativeTo: .subheadline))
                         .foregroundStyle(Theme.primaryDeep)
                         .frame(maxWidth: .infinity)
@@ -151,7 +191,7 @@ struct StylistScreen: View {
                     Button {
                         Task { await viewModel.regenerate() }
                     } label: {
-                        Label("Neu mischen", systemImage: "wand.and.sparkles")
+                        Label("Reshuffle", systemImage: "wand.and.sparkles")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glass)
@@ -159,7 +199,7 @@ struct StylistScreen: View {
                     Button {
                         viewModel.isSaveSheetPresented = true
                     } label: {
-                        Label("Speichern", systemImage: "heart")
+                        Label("Save", systemImage: "heart")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glassProminent)

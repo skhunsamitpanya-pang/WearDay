@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Deine Outfits": saved looks as flat-lay cards.
+/// "Your Outfits": saved looks as flat-lay cards.
 struct OutfitsScreen: View {
     @State var viewModel: OutfitsViewModel
     @Namespace private var zoom
@@ -9,7 +9,7 @@ struct OutfitsScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    ScreenHeader(eyebrow: "\(viewModel.totalCount) gespeichert", title: "Deine Outfits")
+                    ScreenHeader(eyebrow: "\(viewModel.totalCount) saved", title: "Your Outfits")
                     filters
                     grid
                 }
@@ -29,13 +29,13 @@ struct OutfitsScreen: View {
     private var filters: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                Chip(title: "Alle", isSelected: viewModel.selectedOccasion == nil && !viewModel.showFavoritesOnly) {
+                Chip(title: "All", isSelected: viewModel.selectedOccasion == nil && !viewModel.showFavoritesOnly) {
                     withAnimation(.snappy) {
                         viewModel.selectedOccasion = nil
                         viewModel.showFavoritesOnly = false
                     }
                 }
-                Chip(title: "Favoriten", symbol: "heart.fill", isSelected: viewModel.showFavoritesOnly) {
+                Chip(title: "Favorites", symbol: "heart.fill", isSelected: viewModel.showFavoritesOnly) {
                     withAnimation(.snappy) { viewModel.showFavoritesOnly.toggle() }
                 }
                 ForEach(Occasion.allCases) { occasion in
@@ -57,9 +57,9 @@ struct OutfitsScreen: View {
         let outfits = viewModel.filteredOutfits
         if outfits.isEmpty {
             ContentUnavailableView(
-                "Noch keine Outfits",
+                "No outfits yet",
                 systemImage: "rectangle.stack",
-                description: Text("Stelle bei der Stylistin einen Look zusammen und tippe auf Speichern.")
+                description: Text("Put together a look in the Stylist and tap Save.")
             )
             .padding(.top, 40)
         } else {
@@ -71,13 +71,13 @@ struct OutfitsScreen: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button(outfit.isFavorite ? "Kein Favorit mehr" : "Favorit", systemImage: outfit.isFavorite ? "heart.slash" : "heart") {
+                        Button(outfit.isFavorite ? "Remove favorite" : "Favorite", systemImage: outfit.isFavorite ? "heart.slash" : "heart") {
                             viewModel.toggleFavorite(outfit)
                         }
                         if viewModel.canEditInStylist {
-                            Button("Bei der Stylistin bearbeiten", systemImage: "sparkle") { viewModel.editInStylist(outfit) }
+                            Button("Edit in Stylist", systemImage: "sparkle") { viewModel.editInStylist(outfit) }
                         }
-                        Button("Löschen", systemImage: "trash", role: .destructive) {
+                        Button("Delete", systemImage: "trash", role: .destructive) {
                             withAnimation { viewModel.delete(outfit) }
                         }
                     }

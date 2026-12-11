@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Dein Schrank": searchable, filterable grid of every piece.
+/// "Your Wardrobe": searchable, filterable grid of every piece.
 struct WardrobeScreen: View {
     @State var viewModel: WardrobeViewModel
     let makeDetail: (UUID) -> ItemDetailViewModel
@@ -11,11 +11,15 @@ struct WardrobeScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    ScreenHeader(eyebrow: "\(viewModel.totalCount) Teile", title: "Dein Schrank") { menu }
-                    stats
-                    SearchField(text: $viewModel.searchText, prompt: "Name, Art oder Farbe")
-                    filters
-                    grid
+                    ScreenHeader(eyebrow: viewModel.totalCount == 1 ? "1 item" : "\(viewModel.totalCount) items", title: "Your Wardrobe") { menu }
+                    if viewModel.totalCount == 0 {
+                        emptyWardrobe
+                    } else {
+                        stats
+                        SearchField(text: $viewModel.searchText, prompt: "Name, type or color")
+                        filters
+                        grid
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -29,22 +33,55 @@ struct WardrobeScreen: View {
                     .navigationTransition(.zoom(sourceID: id, in: zoom))
             }
         }
-        .confirmationDialog("Demo-Daten", isPresented: $viewModel.isResetConfirmationPresented, titleVisibility: .visible) {
-            Button("Demo-Daten neu erzeugen", role: .destructive) { withAnimation { viewModel.resetToDemoData() } }
-            Button("Alles löschen", role: .destructive) { withAnimation { viewModel.clearAll() } }
+        .confirmationDialog("Delete everything?", isPresented: $viewModel.isClearConfirmationPresented, titleVisibility: .visible) {
+            Button("Delete everything", role: .destructive) { withAnimation { viewModel.clearAll() } }
         } message: {
-            Text("Dein Schrank, alle Outfits und Kalendereinträge werden ersetzt.")
+            Text("All items, photos, outfits and calendar entries will be deleted. This can't be undone.")
         }
+    }
+
+    private var emptyWardrobe: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "camera.viewfinder")
+                .font(.system(size: 44, weight: .light))
+                .foregroundStyle(Theme.primary)
+                .frame(width: 96, height: 96)
+                .background(Theme.secondary, in: .circle)
+            VStack(spacing: 6) {
+                Text("Your wardrobe is empty")
+                    .font(AppFont.serif(26, weight: .semibold, relativeTo: .title2))
+                    .foregroundStyle(Theme.foreground)
+                Text("Scan your clothes with the camera or import photos. WearDay recognizes type and color on your iPhone.")
+                    .font(AppFont.sans(15, relativeTo: .body))
+                    .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+            }
+            if let addItem = viewModel.addItem {
+                Button(action: addItem) {
+                    Label("Add your first item", systemImage: "plus")
+                        .font(AppFont.sans(16, weight: .semibold))
+                        .padding(.horizontal, 8)
+                }
+                .buttonStyle(.glassProminent)
+                .controlSize(.large)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 32)
+        .frame(maxWidth: .infinity)
+        .cardStyle()
+        .padding(.top, 8)
     }
 
     private var menu: some View {
         Menu {
-            Picker("Sortieren", selection: $viewModel.sortOrder) {
+            Picker("Sort", selection: $viewModel.sortOrder) {
                 ForEach(WardrobeViewModel.SortOrder.allCases) { Text($0.title).tag($0) }
             }
-            Toggle("Nur Favoriten", systemImage: "heart", isOn: $viewModel.showFavoritesOnly)
+            Toggle("Favorites only", systemImage: "heart", isOn: $viewModel.showFavoritesOnly)
             Divider()
-            Button("Demo-Daten …", systemImage: "arrow.counterclockwise") { viewModel.isResetConfirmationPresented = true }
+            Button("Delete everything …", systemImage: "trash", role: .destructive) { viewModel.isClearConfirmationPresented = true }
+                .disabled(viewModel.totalCount == 0)
         } label: {
             Image(systemName: "line.3.horizontal.decrease")
                 .font(.system(size: 16, weight: .semibold))
@@ -52,14 +89,14 @@ struct WardrobeScreen: View {
                 .frame(width: 42, height: 42)
                 .glassEffect(.regular.interactive(), in: .circle)
         }
-        .accessibilityLabel("Sortieren und filtern")
+        .accessibilityLabel("Sort and filter")
     }
 
     private var stats: some View {
         HStack(spacing: 10) {
-            stat(value: viewModel.totalCount, label: "Teile", symbol: "hanger")
-            stat(value: viewModel.favoriteCount, label: "Favoriten", symbol: "heart")
-            stat(value: viewModel.neverWornCount, label: "Ungetragen", symbol: "tag")
+            stat(value: viewModel.totalCount, label: "Items", symbol: "hanger")
+            stat(value: viewModel.favoriteCount, label: "Favorites", symbol: "heart")
+            stat(value: viewModel.neverWornCount, label: "Unworn", symbol: "tag")
         }
     }
 
@@ -83,7 +120,7 @@ struct WardrobeScreen: View {
     private var filters: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                Chip(title: "Alle", isSelected: viewModel.selectedCategory == nil) {
+                Chip(title: "All", isSelected: viewModel.selectedCategory == nil) {
                     withAnimation(.snappy) { viewModel.selectedCategory = nil }
                 }
                 ForEach(viewModel.categories) { category in
@@ -102,11 +139,7 @@ struct WardrobeScreen: View {
     private var grid: some View {
         let items = viewModel.filteredItems
         if items.isEmpty {
-            ContentUnavailableView(
-                viewModel.totalCount == 0 ? "Dein Schrank ist leer" : "Keine Treffer",
-                systemImage: viewModel.totalCount == 0 ? "hanger" : "magnifyingglass",
-                description: Text(viewModel.totalCount == 0 ? "Tippe auf + um dein erstes Teil hinzuzufügen." : "Versuche einen anderen Filter.")
-            )
+            ContentUnavailableView("No matches", systemImage: "magnifyingglass", description: Text("Try a different filter."))
             .padding(.top, 40)
         } else {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 12)], spacing: 12) {
@@ -117,10 +150,10 @@ struct WardrobeScreen: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button(item.isFavorite ? "Kein Favorit mehr" : "Favorit", systemImage: item.isFavorite ? "heart.slash" : "heart") {
+                        Button(item.isFavorite ? "Remove favorite" : "Favorite", systemImage: item.isFavorite ? "heart.slash" : "heart") {
                             viewModel.toggleFavorite(item)
                         }
-                        Button("Löschen", systemImage: "trash", role: .destructive) {
+                        Button("Delete", systemImage: "trash", role: .destructive) {
                             withAnimation { viewModel.delete(item) }
                         }
                     }

@@ -30,6 +30,12 @@ final class AppRouter {
         selectedTab = .stylist
     }
 
+    /// Opens the "+" sheet to add an item, if that feature is registered.
+    func openAddItem() {
+        guard isAvailable(.addItem) else { return }
+        isPrimaryActionPresented = true
+    }
+
     func open(_ feature: FeatureID) {
         guard isAvailable(feature) else { return }
         selectedTab = feature

@@ -62,19 +62,19 @@ nonisolated enum StyleScoring {
     /// Short German phrase describing how two items work together.
     static func harmonyPhrase(_ item: ClothingItem, with other: ClothingItem) -> String {
         let value = harmony(item.color, other.color)
-        if item.color.tone == .neutral && other.color.tone == .neutral { return "ein zeitloses Duo in ruhigen Tönen" }
-        if value >= 1 { return "\(other.color.displayName) bringt \(item.color.displayName) wunderschön zur Geltung" }
-        if value >= 0.5 { return "die Farben harmonieren sanft miteinander" }
-        return "ein mutiger Farbkontrast"
+        if item.color.tone == .neutral && other.color.tone == .neutral { return "a timeless duo in calm tones" }
+        if value >= 1 { return "\(other.color.displayName) makes \(item.color.displayName) shine" }
+        if value >= 0.5 { return "the colors blend softly" }
+        return "a bold color contrast"
     }
 
     static func weatherPhrase(for context: StylingContext) -> String {
         let t = context.weather.temperature
         return switch t {
-        case ..<5: "warm eingepackt für \(t)°C"
-        case 5..<14: "angenehm für \(t)°C"
-        case 14..<22: "perfekt für \(t)°C"
-        default: "luftig genug für \(t)°C"
+        case ..<5: "bundled up for \(t)°C"
+        case 5..<14: "comfortable at \(t)°C"
+        case 14..<22: "perfect for \(t)°C"
+        default: "light enough for \(t)°C"
         }
     }
 }

@@ -7,9 +7,9 @@ nonisolated enum Season: String, Codable, CaseIterable, Identifiable, Hashable, 
 
     var displayName: String {
         switch self {
-        case .spring: "Frühling"
-        case .summer: "Sommer"
-        case .autumn: "Herbst"
+        case .spring: "Spring"
+        case .summer: "Summer"
+        case .autumn: "Autumn"
         case .winter: "Winter"
         }
     }
@@ -41,9 +41,9 @@ nonisolated enum Occasion: String, Codable, CaseIterable, Identifiable, Hashable
 
     var displayName: String {
         switch self {
-        case .casual: "Freizeit"
-        case .office: "Büro"
-        case .evening: "Abend"
+        case .casual: "Casual"
+        case .office: "Office"
+        case .evening: "Evening"
         }
     }
 
@@ -55,12 +55,12 @@ nonisolated enum Occasion: String, Codable, CaseIterable, Identifiable, Hashable
         }
     }
 
-    /// Used in stylist sentences: "Für den Abend …".
+    /// Used in stylist sentences: "For the evening …".
     var phrase: String {
         switch self {
-        case .casual: "deinen freien Tag"
-        case .office: "das Büro"
-        case .evening: "den Abend"
+        case .casual: "your day off"
+        case .office: "the office"
+        case .evening: "the evening"
         }
     }
 }
@@ -80,11 +80,11 @@ nonisolated enum WeatherCondition: String, Codable, Hashable, Sendable {
 
     var displayName: String {
         switch self {
-        case .sunny: "sonnig"
-        case .partlyCloudy: "leicht bewölkt"
-        case .cloudy: "bewölkt"
-        case .rain: "Regen"
-        case .snow: "Schnee"
+        case .sunny: "sunny"
+        case .partlyCloudy: "partly cloudy"
+        case .cloudy: "cloudy"
+        case .rain: "rainy"
+        case .snow: "snowy"
         }
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One slot on the outfit board: kind + counter, ‹ / › arrows and swipe,
-/// "✨ KI ersetzen" and "Im Schrank wählen".
+/// "✨ AI replace" and "Pick from wardrobe".
 struct OutfitSlotCard: View {
     let item: ClothingItem?
     let header: String
@@ -42,10 +42,10 @@ struct OutfitSlotCard: View {
         .contentShape(.rect(cornerRadius: Theme.cardRadius))
         .gesture(swipeGesture)
         .contextMenu {
-            Button("Im Schrank wählen", systemImage: "hanger", action: onPick)
-            Button("KI ersetzen", systemImage: "sparkles", action: onReplaceWithAI)
+            Button("Pick from wardrobe", systemImage: "hanger", action: onPick)
+            Button("AI replace", systemImage: "sparkles", action: onReplaceWithAI)
             if let onRemove {
-                Button("Aus Outfit entfernen", systemImage: "minus.circle", role: .destructive, action: onRemove)
+                Button("Remove from outfit", systemImage: "minus.circle", role: .destructive, action: onRemove)
             }
         }
         .sensoryFeedback(.selection, trigger: item?.id)
@@ -89,7 +89,7 @@ struct OutfitSlotCard: View {
         Button(action: onReplaceWithAI) {
             HStack(spacing: 4) {
                 Image(systemName: "sparkles")
-                if !isCompact { Text("KI ersetzen") }
+                if !isCompact { Text("AI replace") }
             }
             .font(AppFont.sans(11, weight: .semibold, relativeTo: .caption))
             .foregroundStyle(Theme.foreground)
@@ -101,7 +101,7 @@ struct OutfitSlotCard: View {
         .disabled(isReplacing)
         .padding(.trailing, 9)
         .padding(.top, 8)
-        .accessibilityLabel("Mit KI ersetzen")
+        .accessibilityLabel("Replace with AI")
     }
 
     private func arrow(_ direction: StepDirection) -> some View {
@@ -118,18 +118,18 @@ struct OutfitSlotCard: View {
         .opacity(canCycle ? 1 : 0.35)
         .disabled(!canCycle)
         .padding(.horizontal, isCompact ? 6 : 10)
-        .accessibilityLabel(direction == .previous ? "Vorheriges Teil" : "Nächstes Teil")
+        .accessibilityLabel(direction == .previous ? "Previous item" : "Next item")
     }
 
     private var footer: some View {
         HStack(alignment: .lastTextBaseline) {
-            Text(item?.name ?? "Teil fehlt")
+            Text(item?.name ?? "Missing item")
                 .font(AppFont.sans(12, relativeTo: .caption))
                 .foregroundStyle(Theme.muted)
                 .lineLimit(1)
                 .contentTransition(.opacity)
             Spacer(minLength: 6)
-            Button(isCompact ? "Wählen" : "Im Schrank wählen", action: onPick)
+            Button(isCompact ? "Pick" : "Pick from wardrobe", action: onPick)
                 .font(AppFont.sans(11, weight: .semibold, relativeTo: .caption))
                 .foregroundStyle(Theme.primaryDeep)
                 .buttonStyle(.plain)
@@ -147,7 +147,7 @@ struct OutfitSlotCard: View {
                         .font(.title2)
                         .foregroundStyle(Theme.gold)
                         .symbolEffect(.variableColor.iterative, options: .repeating)
-                    Text("Stylistin sucht …")
+                    Text("Stylist is thinking …")
                         .font(AppFont.sans(12, weight: .medium, relativeTo: .caption))
                         .foregroundStyle(Theme.muted)
                 }

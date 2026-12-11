@@ -5,12 +5,15 @@ struct SaveClothingItemUseCase {
     let store: WardrobeStore
     let photos: any PhotoStoring
 
-    func callAsFunction(_ item: ClothingItem, photo: Data? = nil) {
+    /// Returns the item as stored.
+    @discardableResult
+    func callAsFunction(_ item: ClothingItem, photo: Data? = nil) -> ClothingItem {
         var item = item
         if let photo {
             photos.save(photo, for: item.id)
             item.hasPhoto = true
         }
         store.save(item)
+        return item
     }
 }

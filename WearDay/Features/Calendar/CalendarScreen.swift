@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Dein Kalender": month grid with planned outfits and the selected day.
+/// "Your Calendar": month grid with planned outfits and the selected day.
 struct CalendarScreen: View {
     @State var viewModel: CalendarViewModel
 
@@ -8,7 +8,7 @@ struct CalendarScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    ScreenHeader(eyebrow: viewModel.monthTitle, title: "Dein Kalender") { monthControls }
+                    ScreenHeader(eyebrow: viewModel.monthTitle, title: "Your Calendar") { monthControls }
                     monthGrid
                     selectedDay
                 }
@@ -31,9 +31,9 @@ struct CalendarScreen: View {
     private var monthControls: some View {
         GlassEffectContainer(spacing: 6) {
             HStack(spacing: 6) {
-                glassIcon("chevron.left", label: "Vorheriger Monat") { viewModel.showMonth(offset: -1) }
-                glassIcon("smallcircle.filled.circle", label: "Heute") { viewModel.showToday() }
-                glassIcon("chevron.right", label: "Nächster Monat") { viewModel.showMonth(offset: 1) }
+                glassIcon("chevron.left", label: "Previous month") { viewModel.showMonth(offset: -1) }
+                glassIcon("smallcircle.filled.circle", label: "Today") { viewModel.showToday() }
+                glassIcon("chevron.right", label: "Next month") { viewModel.showMonth(offset: 1) }
             }
         }
     }
@@ -113,7 +113,7 @@ struct CalendarScreen: View {
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isSelected)
-        .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(.wearDay)) + (colors.isEmpty ? "" : ", Outfit geplant"))
+        .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(.wearDay)) + (colors.isEmpty ? "" : ", outfit planned"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -147,7 +147,7 @@ struct CalendarScreen: View {
                     .frame(width: 130)
                     .background(Theme.artworkBackdrop, in: .rect(cornerRadius: 16))
                 VStack(alignment: .leading, spacing: 6) {
-                    Eyebrow(viewModel.selectedPlan?.isWorn == true ? "Getragen ✓" : outfit.occasion.displayName)
+                    Eyebrow(viewModel.selectedPlan?.isWorn == true ? "Worn ✓" : outfit.occasion.displayName)
                     Text(outfit.name)
                         .font(AppFont.serif(20, weight: .semibold, relativeTo: .title3))
                         .foregroundStyle(Theme.foreground)
@@ -160,13 +160,13 @@ struct CalendarScreen: View {
             GlassEffectContainer(spacing: 8) {
                 HStack(spacing: 8) {
                     if viewModel.canUseStylist {
-                        toolButton("Bearbeiten", symbol: "sparkle") { viewModel.editSelectedOutfit() }
+                        toolButton("Edit", symbol: "sparkle") { viewModel.editSelectedOutfit() }
                     }
-                    toolButton("Ändern", symbol: "arrow.left.arrow.right") { viewModel.isOutfitPickerPresented = true }
+                    toolButton("Change", symbol: "arrow.left.arrow.right") { viewModel.isOutfitPickerPresented = true }
                     if viewModel.selectedPlan?.isWorn != true {
-                        toolButton("Getragen", symbol: "checkmark") { withAnimation { viewModel.markSelectedWorn() } }
+                        toolButton("Worn", symbol: "checkmark") { withAnimation { viewModel.markSelectedWorn() } }
                     }
-                    toolButton("Entfernen", symbol: "trash") { withAnimation { viewModel.clearSelected() } }
+                    toolButton("Remove", symbol: "trash") { withAnimation { viewModel.clearSelected() } }
                 }
             }
         }
@@ -198,7 +198,7 @@ struct CalendarScreen: View {
             Image(systemName: "calendar.badge.plus")
                 .font(.system(size: 30))
                 .foregroundStyle(Theme.gold)
-            Text(viewModel.isSelectedInPast ? "An diesem Tag ist nichts eingetragen." : "Noch kein Outfit geplant.")
+            Text(viewModel.isSelectedInPast ? "Nothing was planned for this day." : "No outfit planned yet.")
                 .font(AppFont.sans(14))
                 .foregroundStyle(Theme.muted)
             if !viewModel.isSelectedInPast {
@@ -207,7 +207,7 @@ struct CalendarScreen: View {
                         Button {
                             viewModel.isOutfitPickerPresented = true
                         } label: {
-                            Label("Outfit wählen", systemImage: "rectangle.stack").frame(maxWidth: .infinity)
+                            Label("Choose outfit", systemImage: "rectangle.stack").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.glass)
                         .disabled(viewModel.savedOutfits.isEmpty)
@@ -215,7 +215,7 @@ struct CalendarScreen: View {
                             Button {
                                 viewModel.styleSelectedDay()
                             } label: {
-                                Label("Neuer Look", systemImage: "sparkles").frame(maxWidth: .infinity)
+                                Label("New look", systemImage: "sparkles").frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.glassProminent)
                         }

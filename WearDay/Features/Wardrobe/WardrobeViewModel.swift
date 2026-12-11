@@ -8,11 +8,11 @@ final class WardrobeViewModel {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .category: "Nach Kategorie"
-            case .newest: "Neueste zuerst"
+            case .category: "By category"
+            case .newest: "Newest first"
             case .name: "Name"
-            case .mostWorn: "Am meisten getragen"
-            case .leastWorn: "Am wenigsten getragen"
+            case .mostWorn: "Most worn"
+            case .leastWorn: "Least worn"
             }
         }
     }
@@ -21,18 +21,21 @@ final class WardrobeViewModel {
     var selectedCategory: GarmentCategory?
     var showFavoritesOnly = false
     var sortOrder: SortOrder = .category
-    var isResetConfirmationPresented = false
+    var isClearConfirmationPresented = false
 
     @ObservationIgnored let store: WardrobeStore
     @ObservationIgnored private let toggleFavoriteUseCase: ToggleItemFavoriteUseCase
     @ObservationIgnored private let deleteItemUseCase: DeleteClothingItemUseCase
-    @ObservationIgnored private let resetDemoDataUseCase: ResetDemoDataUseCase
+    @ObservationIgnored private let clearWardrobeUseCase: ClearWardrobeUseCase
+    /// Opens the add-item flow; `nil` when that feature is removed.
+    @ObservationIgnored let addItem: (() -> Void)?
 
-    init(store: WardrobeStore, toggleFavorite: ToggleItemFavoriteUseCase, deleteItem: DeleteClothingItemUseCase, resetDemoData: ResetDemoDataUseCase) {
+    init(store: WardrobeStore, toggleFavorite: ToggleItemFavoriteUseCase, deleteItem: DeleteClothingItemUseCase, clearWardrobe: ClearWardrobeUseCase, addItem: (() -> Void)?) {
         self.store = store
         self.toggleFavoriteUseCase = toggleFavorite
         self.deleteItemUseCase = deleteItem
-        self.resetDemoDataUseCase = resetDemoData
+        self.clearWardrobeUseCase = clearWardrobe
+        self.addItem = addItem
     }
 
     var totalCount: Int { store.items.count }
@@ -69,11 +72,9 @@ final class WardrobeViewModel {
     func toggleFavorite(_ item: ClothingItem) { toggleFavoriteUseCase(item.id) }
     func delete(_ item: ClothingItem) { deleteItemUseCase(item.id) }
 
-    func resetToDemoData() {
-        resetDemoDataUseCase()
+    func clearAll() {
+        clearWardrobeUseCase()
         selectedCategory = nil
         searchText = ""
     }
-
-    func clearAll() { resetDemoDataUseCase(empty: true) }
 }
