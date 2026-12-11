@@ -56,9 +56,9 @@
 		550B229CD0387C7368CF8251 = {
 			isa = PBXGroup;
 			children = (
+				E795CDCA845943DCA858DAD7 /* Config */,
 				AE379DD84B50D6F8EC8D78A5 /* WearDay */,
 				27F40496CC5B58A0771FCCA9 /* WearDayTests */,
-				E795CDCA845943DCA858DAD7 /* Config */,
 				4FED74DA9888E8514910EF5D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -79,6 +79,7 @@
 			buildConfigurationList = 067CA37588D158FEA713DD11 /* Build configuration list for PBXNativeTarget "WearDay" */;
 			buildPhases = (
 				A804ACE2A19FADA045818126 /* Sources */,
+				8735CD1F0D952A8E8509E654 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -99,6 +100,7 @@
 			buildConfigurationList = E179DBAA9E6C33223C2C05BB /* Build configuration list for PBXNativeTarget "WearDayTests" */;
 			buildPhases = (
 				942C459422C4C7F96B5B6ADE /* Sources */,
+				F25FDEBF5AD0BE01DDCC9F00 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -122,7 +124,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					2B73ECAD3BC8AC7964FDA011 = {
 						DevelopmentTeam = "";
@@ -135,7 +137,6 @@
 				};
 			};
 			buildConfigurationList = 74B9017DFA6078BCD9AAA04C /* Build configuration list for PBXProject "WearDay" */;
-			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = de;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -145,6 +146,7 @@
 			mainGroup = 550B229CD0387C7368CF8251;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
+			productRefGroup = 4FED74DA9888E8514910EF5D /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -153,6 +155,23 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8735CD1F0D952A8E8509E654 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F25FDEBF5AD0BE01DDCC9F00 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		942C459422C4C7F96B5B6ADE /* Sources */ = {

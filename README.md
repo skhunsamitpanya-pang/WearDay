@@ -84,9 +84,9 @@ create a folder with a `FeatureDescriptor` and register it.
 
 ## Customizing
 
-- **Fonts:** the design uses Cormorant Garamond and Karla. Drop their `.ttf` files into
-  `WearDay/Resources/Fonts/` and they are picked up automatically. Without them the app falls back
-  to Apple's New York and SF Pro.
+- **Fonts:** Cormorant Garamond (headings) and Karla (text) are bundled in
+  `WearDay/Resources/Fonts/` under the SIL Open Font License. Remove a file and the app falls
+  back to Apple's New York and SF Pro.
 - **Demo data:** edit `Data/SampleData/SampleDataGenerator.swift`. In the app, use the menu
   on the Schrank tab › *Demo-Daten …* to regenerate or wipe all data.
 - **Stylist:** `LocalStylistEngine` is a heuristic stand-in. Implement `StylistEngine` to plug in

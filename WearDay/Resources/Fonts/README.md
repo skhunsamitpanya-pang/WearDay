@@ -1,4 +1,8 @@
-Optional brand fonts. Drop the Cormorant Garamond and Karla .ttf files
-(Google Fonts, SIL Open Font License) into this folder and they are picked
-up automatically at launch (see FontRegistrar.swift). Without them the app
-falls back to Apple's New York (serif) and SF Pro (sans).
+Brand fonts, bundled with the app and registered at launch by FontRegistrar
+(DesignSystem/Typography.swift):
+
+- Cormorant Garamond Medium, SemiBold, Bold (github.com/CatharsisFonts/Cormorant)
+- Karla Regular, Medium, SemiBold, Bold (github.com/googlefonts/karla)
+
+Both are licensed under the SIL Open Font License 1.1 (see the OFL-*.txt files).
+If a file is missing, the app falls back to Apple's New York (serif) and SF Pro (sans).
