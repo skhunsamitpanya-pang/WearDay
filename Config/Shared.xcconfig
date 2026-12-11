@@ -1,0 +1,11 @@
+// Shared build settings for every WearDay target.
+//
+// Signing: to run on a real iPhone, copy Local.xcconfig.example to
+// Local.xcconfig (git-ignored) and fill in your own team ID and a unique
+// bundle ID prefix. Simulator builds work without it.
+
+BUNDLE_ID_PREFIX = com.example
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic
+
+#include? "Local.xcconfig"

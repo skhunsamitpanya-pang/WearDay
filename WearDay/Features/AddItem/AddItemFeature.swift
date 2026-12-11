@@ -1,0 +1,16 @@
+import SwiftUI
+
+/// Feature entry point: the raised "+" button in the tab bar.
+enum AddItemFeature {
+    static let descriptor = FeatureDescriptor(
+        id: .addItem,
+        title: "Teil hinzufügen",
+        symbol: "plus",
+        placement: .primaryAction
+    ) { container in
+        AnyView(AddItemScreen(viewModel: AddItemViewModel(
+            saveItem: container.saveItem,
+            detectGarment: container.detectGarment
+        )))
+    }
+}
